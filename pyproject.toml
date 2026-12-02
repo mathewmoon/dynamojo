@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "Dynamojo"
-version = "2.0.1"
+version = "2.1.0"
 description = "ORM For Dynamodb"
 authors = ["Mathew Moon <me@mathewmoon.net>"]
 homepage = "https://github.com/mathewmoon/dynamojo"
