@@ -87,7 +87,7 @@ class IndexList(UserDict):
 def get_indexes(
     table_name: str, table_schema: dict = None, dynamo_client=None
 ) -> IndexList:
-    if not dynamo_client:
+    if not dynamo_client and not table_schema:
         dynamo_client = boto3.client("dynamodb")
 
     desc = table_schema or dynamo_client.describe_table(TableName=table_name)["Table"]

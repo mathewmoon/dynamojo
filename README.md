@@ -2,6 +2,26 @@
 
 ---
 ###  :exclamation: Important Notice :exclamation:
+Version 2.0.0 is an important update that introduces breaking changes:
+  * `update()` and `update_by_key()` now default to `fail_on_missing=True`, so an
+    update against a key that names no item raises
+    `ConditionalCheckFailedException` instead of creating one.
+    * DynamoDB's `UpdateItem` upserts. Absent a condition that a missing item
+      cannot satisfy, it succeeds and creates an item holding only the key and
+      the `SET` targets. That fragment then fails model validation on the next
+      read, far from the write that caused it.
+    * A caller-supplied `ConditionExpression` is not protection on its own — one
+      built from `attribute_not_exists` arms is *satisfied* by a missing item, so
+      a guard written to prevent a lost update instead authorises a create.
+    * This makes the write pair coherent: `save()` creates (via
+      `fail_on_exists=True`), `update()` updates. Neither is an upsert.
+    * **If you rely on upsert semantics, pass `fail_on_missing=False`.**
+  * `fail_on_exists` on `save()` now composes its guard as a `ConditionBase`
+    rather than inlining the key names as raw text. Behaviour is unchanged for
+    ordinary keys; the rendered `ConditionExpression` string differs, and a table
+    keyed by a DynamoDB reserved word now works where it previously failed.
+
+###  :exclamation: Important Notice :exclamation:
 Version 1.0.0 is an important update that introduces breaking changes:
   * Pydantic dependency is now at 2.x
     * `DynamojoBase._config` attribute is now an abstractclassmethod named `DynamojoBase.__config()`
